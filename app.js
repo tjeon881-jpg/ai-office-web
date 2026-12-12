@@ -441,7 +441,7 @@
         head.appendChild(chip);
         head.appendChild(el('span', 'tiny', timeLabel(item.created_at)));
         card.appendChild(head);
-        card.appendChild(el('div', 'item-q', stripMeetingHeader(item.message)));
+        card.appendChild(el('div', 'item-q', displayMessage(item)));
         if (item.reply) card.appendChild(el('div', 'item-a', item.reply));
         var meta = el('div', 'item-meta');
         meta.appendChild(el('span', '', OWNER_LABEL[ownerOfSource(item.source)] + ' 담당'));
