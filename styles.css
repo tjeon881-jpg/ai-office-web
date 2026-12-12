@@ -423,3 +423,28 @@ button {
   .brand { font-size: 14px; }
   .email { display: none; }
 }
+
+
+/* 5AI 게시판 */
+.board-item {
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e6e8eb);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.board-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.board-who { font-size: 13px; font-weight: 700; }
+.board-time { font-size: 11px; color: var(--muted, #8a9099); margin-left: auto; }
+.board-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

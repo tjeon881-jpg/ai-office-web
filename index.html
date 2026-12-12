@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#FEE500" />
     <title>AI 비서실 · 피클 × 메타 뮤즈</title>
-    <link rel="stylesheet" href="styles.css?v=20261212e" />
+    <link rel="stylesheet" href="styles.css?v=20261212f" />
   </head>
   <body>
     <div id="setup-banner" class="banner hidden" role="alert"></div>
@@ -54,6 +54,15 @@
           data-tab="room"
           type="button"
         >에이전트 채팅방</button>
+        <button
+          id="tab-btn-board"
+          class="tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-board"
+          data-tab="board"
+          type="button"
+        >5AI 게시판</button>
       </nav>
 
       <!-- 탭 1: 비서실 지시 -->
@@ -116,10 +125,19 @@
           </form>
         </div>
       </div>
+
+      <!-- 탭 3: 5AI 게시판 (폰 회의실의 발언) -->
+      <div id="panel-board" class="panel hidden" role="tabpanel" aria-labelledby="tab-btn-board">
+        <div class="list-header">
+          <span>회의실 5AI 발언</span>
+          <span class="tiny">폰의 AI 전략 회의실에서 올라온 발언 · 30초마다 확인</span>
+        </div>
+        <div id="board-list" class="list"></div>
+      </div>
     </section>
 
-    <script src="config.js?v=20261212e"></script>
+    <script src="config.js?v=20261212f"></script>
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script src="app.js?v=20261212e"></script>
+    <script src="app.js?v=20261212f"></script>
   </body>
 </html>

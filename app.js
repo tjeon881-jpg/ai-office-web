@@ -16,6 +16,15 @@
   };
   var POLL_OFFICE_MS = 25000;
   var POLL_ROOM_MS = 28000;
+  var POLL_BOARD_MS = 30000;
+  var SPEAKERS = {
+    pickle: ['피클 실장', '🥒'],
+    muse: ['말랑이 매니저', '🌸'],
+    claude: ['클로드 팀장', '🧠'],
+    gemini: ['제미나이 선임', '💎'],
+    chatgpt: ['몽실이 프로', '☁️'],
+    hayangi: ['하양이', '🕊️']
+  };
   var MEETING_HEADER = /^\[자동 회의\s*\d+\s*\/\s*\d+\]\s*(?:주제\s*:\s*)?/;
   var SPLIT_HEADER = /^\[역할분담·[^\]]*\]\s*/;
   var OWNER_LABEL = { muse: '메타 뮤즈', pickle: '피클 AI' };
@@ -27,9 +36,11 @@
     turns: 4,
     target: 'muse',
     feed: [],
+    board: [],
     unseen: {},
     officeTimer: null,
     roomTimer: null,
+    boardTimer: null,
     sending: false
   };
 
@@ -302,22 +313,76 @@
   // ------------------------------------------------------------ 탭
   function switchTab(tab) {
     state.tab = tab;
-    var isOffice = tab === 'office';
-    $('#panel-office').classList.toggle('hidden', !isOffice);
-    $('#panel-room').classList.toggle('hidden', isOffice);
-    $('#tab-btn-office').classList.toggle('active', isOffice);
-    $('#tab-btn-room').classList.toggle('active', !isOffice);
-    $('#tab-btn-office').setAttribute('aria-selected', String(isOffice));
-    $('#tab-btn-room').setAttribute('aria-selected', String(!isOffice));
+    ['office', 'room', 'board'].forEach(function (name) {
+      var on = name === tab;
+      var panel = $('#panel-' + name);
+      var button = $('#tab-btn-' + name);
+      if (panel) panel.classList.toggle('hidden', !on);
+      if (button) {
+        button.classList.toggle('active', on);
+        button.setAttribute('aria-selected', String(on));
+      }
+    });
     render();
-    if (isOffice) {
+    if (tab === 'office') {
       state.unseen = {};
       renderTabBadge();
       syncFeed().then(ackUnacked);
+    } else if (tab === 'board') {
+      syncBoard();
     } else {
       syncFeed();
     }
     restartTimers();
+  }
+
+  // ------------------------------------------------------------ 5AI 게시판
+  function syncBoard() {
+    if (!state.session) return Promise.resolve();
+    return api('/api/board?limit=80')
+      .then(function (data) {
+        state.board = data.items || [];
+        renderBoard();
+      })
+      .catch(function (error) {
+        if (error && error.status !== 401) {
+          var list = $('#board-list');
+          if (list) list.replaceChildren(el('div', 'empty', '게시판을 불러오지 못했습니다: ' + error.message));
+        }
+      });
+  }
+
+  function boardTime(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var h = d.getHours(), m = d.getMinutes();
+    var ap = h < 12 ? '오전' : '오후';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ap + ' ' + hh + ':' + String(m).padStart(2, '0');
+  }
+
+  function renderBoard() {
+    var list = $('#board-list');
+    if (!list) return;
+    if (!state.board.length) {
+      list.replaceChildren(el('div', 'empty', '아직 올라온 발언이 없습니다. 폰의 AI 전략 회의실에서 다섯 명이 답하면 여기로 옮겨집니다.'));
+      return;
+    }
+    var nodes = [];
+    state.board.slice().sort(function (a, b) {
+      return String(b.at || '').localeCompare(String(a.at || ''));
+    }).forEach(function (item) {
+      var who = SPEAKERS[item.speaker] || [item.speaker || 'AI', '💬'];
+      var card = el('div', 'board-item');
+      var head = el('div', 'board-head');
+      head.appendChild(el('span', 'board-who', who[1] + ' ' + who[0]));
+      head.appendChild(el('span', 'board-time', boardTime(item.at)));
+      card.appendChild(head);
+      var text = el('p', 'board-text', String(item.text || ''));
+      card.appendChild(text);
+      nodes.push(card);
+    });
+    list.replaceChildren.apply(list, nodes);
   }
 
   function renderTabBadge() {
@@ -393,8 +458,10 @@
   function stopTimers() {
     if (state.officeTimer) clearInterval(state.officeTimer);
     if (state.roomTimer) clearInterval(state.roomTimer);
+    if (state.boardTimer) clearInterval(state.boardTimer);
     state.officeTimer = null;
     state.roomTimer = null;
+    state.boardTimer = null;
   }
 
   function restartTimers() {
@@ -407,12 +474,17 @@
       if (document.hidden || state.tab !== 'room') return;
       syncFeed();
     }, POLL_ROOM_MS);
+    state.boardTimer = setInterval(function () {
+      if (document.hidden || state.tab !== 'board') return;
+      syncBoard();
+    }, POLL_BOARD_MS);
   }
 
   // ------------------------------------------------------------ 렌더
   function render() {
     renderOfficeList();
     renderChat();
+    renderBoard();
   }
 
   function renderOfficeList() {
@@ -718,6 +790,9 @@
     $('#tab-btn-room').addEventListener('click', function () {
       switchTab('room');
     });
+    $('#tab-btn-board').addEventListener('click', function () {
+      switchTab('board');
+    });
 
     $('#office-send').addEventListener('click', sendOffice);
     $('#office-input').addEventListener('keydown', function (event) {
@@ -770,6 +845,7 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden || !state.session) return;
       syncFeed();
+      if (state.tab === 'board') syncBoard();
       if (state.tab === 'office') ackUnacked();
     });
   }
