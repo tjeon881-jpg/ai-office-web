@@ -3,7 +3,7 @@
 // RELAY_URL 은 릴레이 서버 주소일 뿐이다. RELAY_SHARED_KEY 같은 키는 넣지 말 것.
 window.AI_OFFICE_CONFIG = {
   // Google Cloud → 사용자 인증 정보 → OAuth 클라이언트 ID (웹 애플리케이션)
-  GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+  GOOGLE_CLIENT_ID: "654534542626-brkrq4tqeno0616jojjgold3uucd7793.apps.googleusercontent.com",
   // Render 에 배포한 릴레이 서버 주소 (끝에 / 없이)
   RELAY_URL: "https://YOUR-RELAY-SERVICE.onrender.com",
 };
