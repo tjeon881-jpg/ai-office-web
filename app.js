@@ -365,7 +365,7 @@
     var list = $('#board-list');
     if (!list) return;
     if (!state.board.length) {
-      list.replaceChildren(el('div', 'empty', '아직 올라온 발언이 없습니다. 폰의 AI 전략 회의실에서 다섯 명이 답하면 여기로 옮겨집니다.'));
+      list.replaceChildren(el('div', 'empty', '아직 올라온 발언이 없습니다. 폰의 AI 전략 회의실에서 다섯 명이 답하면 여기로 옮겨집니다. 릴레이가 재배포로 비었으면 회의실을 열거나 5분 확인이 도는 다음 주기에 스스로 다시 채워집니다.'));
       return;
     }
     var nodes = [];
@@ -614,7 +614,7 @@
     });
 
     if (!nodes.length) {
-      chat.replaceChildren(el('div', 'empty', '채팅방이 비어 있습니다. 아래에 말을 걸거나 🤝 자동 회의를 켜 보세요.'));
+      chat.replaceChildren(el('div', 'empty', '채팅방이 비어 있습니다. 아래에 말을 걸거나 🤝 자동 회의를 켜 보세요. 릴레이가 재배포로 비었으면 회의실을 열거나 5분 확인이 도는 다음 주기에 스스로 다시 채워집니다.'));
       return;
     }
 
