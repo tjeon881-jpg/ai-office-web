@@ -67,6 +67,14 @@ body {
 .google-slot { display: flex; justify-content: center; min-height: 44px; margin-bottom: 8px; }
 .message { min-height: 20px; margin: 8px 0; font-size: 13px; color: #b42318; }
 .message.ok { color: var(--pickle-ink); }
+#login-hint { color: #b42318; margin: 6px 0 10px; }
+#login-hint a {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--pickle-ink);
+  font-weight: 700;
+  text-decoration: underline;
+}
 
 /* ---------- 상단 ---------- */
 #app-view {

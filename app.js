@@ -177,6 +177,32 @@
     syncFeed();
   }
 
+  function isInAppBrowser() {
+    var ua = navigator.userAgent || '';
+    if (/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(ua)) return true;
+    // Android 앱 내 웹뷰( ; wv )
+    return /Android/i.test(ua) && /;\s*wv\)/i.test(ua);
+  }
+
+  function renderLoginHint() {
+    var hint = $('#login-hint');
+    if (!hint) return;
+    hint.replaceChildren();
+    if (!isInAppBrowser()) {
+      hint.classList.add('hidden');
+      return;
+    }
+    hint.classList.remove('hidden');
+    hint.appendChild(
+      el('span', '', '지금 앱 안의 브라우저로 열려 있어 Google 로그인이 막힐 수 있습니다. ')
+    );
+    var link = document.createElement('a');
+    link.href =
+      'intent://tjeon881-jpg.github.io/ai-office-web/#Intent;scheme=https;package=com.android.chrome;end';
+    link.textContent = 'Chrome에서 열기';
+    hint.appendChild(link);
+  }
+
   function onCredential(response) {
     if (!response || !response.credential) {
       showLogin('Google 로그인 응답이 비어 있습니다. 다시 시도해 주세요.');
@@ -191,7 +217,9 @@
         showApp();
       })
       .catch(function (error) {
-        var text = error && error.status === 403 ? '허용되지 않은 계정입니다. 지정된 Google 계정으로 로그인해 주세요.' : '로그인에 실패했습니다: ' + (error ? error.message : '알 수 없음');
+        var text = error && error.status === 403
+            ? '허용되지 않은 계정입니다. tjeon881@gmail.com 계정을 골라 주세요.'
+            : '로그인에 실패했습니다: ' + (error ? error.message : '알 수 없음');
         showLogin(text);
       });
   }
@@ -381,7 +409,8 @@
         var card = el('div', 'item-card');
         var head = el('div', 'row');
         head.style.marginTop = '0';
-        var chip = el('span', 'chip ' + (item.status === 'done' ? 'done' : 'pending'), item.status === 'done' ? '답변 도착' : '대기 중');
+        var chipText = item.status === 'done' ? '답변 도착' : item.source === 'pickle' ? '피클 확인 대기(최대 5분)' : '대기 중';
+        var chip = el('span', 'chip ' + (item.status === 'done' ? 'done' : 'pending'), chipText);
         head.appendChild(chip);
         head.appendChild(el('span', 'tiny', timeLabel(item.created_at)));
         card.appendChild(head);
@@ -489,18 +518,30 @@
       input.focus();
       return;
     }
-    var prefix = state.target === 'pickle' ? '@피클 ' : '@뮤즈 ';
+    var toPickle = state.target === 'pickle';
+    var prefix = toPickle ? '@피클 ' : '@뮤즈 ';
     var button = $('#office-send');
     state.sending = true;
     button.disabled = true;
     setStatus('#office-status', '보내는 중…');
     api('/api/muse-chat/send', {
       method: 'POST',
-      body: { message: prefix + text, source: 'web', meeting_turns: 1 }
+      body: {
+        message: prefix + text,
+        // 담당 라우팅: 피클을 고르면 source='pickle'이라 피클 몫(5분 확인)으로 들어간다.
+        source: toPickle ? 'pickle' : 'web',
+        meeting_turns: 1
+      }
     })
       .then(function () {
         input.value = '';
-        setStatus('#office-status', '보냈습니다. 답변이 오면 여기에 뜹니다.', 'flash');
+        setStatus(
+          '#office-status',
+          toPickle
+            ? '보냈습니다. 피클은 5분마다 확인하므로 답변까지 최대 5분 걸립니다.'
+            : '보냈습니다. 답변이 오면 여기에 뜹니다.',
+          'flash'
+        );
         return syncFeed();
       })
       .catch(function (error) {
@@ -696,6 +737,7 @@
       showLogin('');
     }
     setupGoogle();
+    renderLoginHint();
   }
 
   if (document.readyState === 'loading') {
