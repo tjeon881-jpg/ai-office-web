@@ -126,12 +126,15 @@
 
   function api(path, options) {
     options = options || {};
-    var headers = { 'Content-Type': 'application/json' };
+    var headers = {};
     if (options.auth !== false && state.session && state.session.token) {
       headers.Authorization = 'Bearer ' + state.session.token;
     }
     var init = { method: options.method || 'GET', headers: headers, cache: 'no-store' };
-    if (options.body !== undefined) init.body = JSON.stringify(options.body);
+    if (options.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      init.body = JSON.stringify(options.body);
+    }
 
     return fetch(relayBase() + path, init).then(function (response) {
       return response
