@@ -85,32 +85,34 @@
       </div>
 
       <!-- 탭 2: 에이전트 채팅방 -->
-      <div id="panel-room" class="panel hidden" role="tabpanel" aria-labelledby="tab-btn-room">
-        <div class="compose room-compose">
-          <div class="mode-toggle" role="group" aria-label="질문 방식">
-            <button id="mode-once" class="mode active" data-mode="once" type="button">💬 1회 질문</button>
-            <button id="mode-meeting" class="mode" data-mode="meeting" type="button">🤝 자동 회의</button>
-          </div>
-          <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
-            <button class="pill active" data-turns="4" type="button">4턴</button>
-            <button class="pill" data-turns="6" type="button">6턴</button>
-            <button class="pill" data-turns="8" type="button">8턴</button>
-          </div>
-          <div class="row room-tools">
-            <span id="room-status" class="status" role="status"></span>
-            <span class="tools">
-              <button id="room-clear" class="ghost small" type="button">정리</button>
-              <button id="room-undo" class="ghost small" type="button">되돌리기</button>
-            </span>
-          </div>
-        </div>
-
+      <div id="panel-room" class="panel" role="tabpanel" aria-labelledby="tab-btn-room">
         <div id="chat" class="chat" aria-live="polite"></div>
 
-        <form id="room-form" class="inputbar" autocomplete="off">
-          <textarea id="room-input" rows="1" maxlength="4000" placeholder="채팅방에 말하기"></textarea>
-          <button class="primary" type="submit">전송</button>
-        </form>
+        <div class="room-bottom">
+          <div class="compose room-compose">
+            <div class="mode-toggle" role="group" aria-label="질문 방식">
+              <button id="mode-once" class="mode active" data-mode="once" type="button">💬 1회 질문</button>
+              <button id="mode-meeting" class="mode" data-mode="meeting" type="button">🤝 자동 회의</button>
+            </div>
+            <div id="turn-pills" class="pills hidden" role="group" aria-label="회의 턴 수">
+              <button class="pill active" data-turns="4" type="button">4턴</button>
+              <button class="pill" data-turns="6" type="button">6턴</button>
+              <button class="pill" data-turns="8" type="button">8턴</button>
+            </div>
+            <div class="row room-tools">
+              <span id="room-status" class="status" role="status"></span>
+              <span class="tools">
+                <button id="room-clear" class="ghost small" type="button">정리</button>
+                <button id="room-undo" class="ghost small" type="button">되돌리기</button>
+              </span>
+            </div>
+          </div>
+
+          <form id="room-form" class="inputbar" autocomplete="off">
+            <textarea id="room-input" rows="1" maxlength="4000" placeholder="채팅방에 말하기"></textarea>
+            <button class="primary" type="submit">전송</button>
+          </form>
+        </div>
       </div>
     </section>
 

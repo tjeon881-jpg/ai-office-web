@@ -253,7 +253,20 @@ button.ghost:hover { color: var(--ink); }
 .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 22px 8px; }
 
 /* ---------- 채팅방 ---------- */
-.room-compose { padding: 12px 14px; }
+#panel-room { min-height: calc(100vh - 108px); gap: 8px; }
+
+.chat {
+  flex: 1 1 auto;
+}
+
+.room-bottom {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding-top: 6px;
+}
+
+.room-compose { padding: 10px 12px; }
 .mode-toggle { display: flex; gap: 6px; background: #f0f1f4; border-radius: 999px; padding: 4px; }
 .mode {
   flex: 1;
@@ -352,13 +365,11 @@ button.ghost:hover { color: var(--ink); }
 .meeting-badge.done { color: var(--pickle-ink); background: #e8f7f1; }
 
 .inputbar {
-  position: sticky;
-  bottom: 0;
   display: flex;
   gap: 8px;
   align-items: flex-end;
-  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, rgba(246, 247, 249, 0));
+  padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+  background: var(--bg);
 }
 .inputbar textarea { flex: 1; max-height: 120px; }
 
