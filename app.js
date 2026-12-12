@@ -17,6 +17,7 @@
   var POLL_OFFICE_MS = 25000;
   var POLL_ROOM_MS = 28000;
   var MEETING_HEADER = /^\[자동 회의\s*\d+\s*\/\s*\d+\]\s*(?:주제\s*:\s*)?/;
+  var SPLIT_HEADER = /^\[역할분담·[^\]]*\]\s*/;
   var OWNER_LABEL = { muse: '메타 뮤즈', pickle: '피클 AI' };
 
   var state = {
@@ -67,8 +68,17 @@
 
   function stripMeetingHeader(text) {
     var raw = String(text || '');
-    var stripped = raw.replace(MEETING_HEADER, '').trim();
+    var stripped = raw.replace(MEETING_HEADER, '').replace(SPLIT_HEADER, '').trim();
     return stripped || raw.trim();
+  }
+
+  function isSplitItem(item) {
+    return !!(item && typeof item.message === 'string' && item.message.indexOf('[역할분담·') === 0);
+  }
+
+  function splitRole(item) {
+    var match = /^\[역할분담·([^\]]*)\]/.exec((item && item.message) || '');
+    return match ? match[1] : '';
   }
 
   function ownerOfSource(source) {
@@ -239,6 +249,12 @@
           itp_support: true
         });
         var slot = $('#google-button');
+        var width = 300;
+        try {
+          width = Math.max(220, Math.min(300, Math.round(slot.clientWidth) || 300));
+        } catch (error) {
+          width = 300;
+        }
         if (slot) {
           window.google.accounts.id.renderButton(slot, {
             type: 'standard',
@@ -248,7 +264,7 @@
             shape: 'pill',
             logo_alignment: 'center',
             locale: 'ko',
-            width: 300
+            width: width
           });
         }
       } else if (tries > 40) {
@@ -432,6 +448,8 @@
     var meta = el('div', 'msg-meta', '나 · ' + timeLabel(item.created_at));
     if (isMeetingItem(item)) {
       meta.textContent = '나 · 자동 회의 ' + item.max_turns + '턴 시작 · ' + timeLabel(item.created_at);
+    } else if (isSplitItem(item)) {
+      meta.textContent = '나 · 역할분담 시작 · ' + timeLabel(item.created_at);
     }
     wrap.appendChild(meta);
     return wrap;
@@ -440,7 +458,12 @@
   function replyBubble(item) {
     var owner = ownerOfSource(item.source);
     var wrap = el('div', 'msg left');
-    wrap.appendChild(el('div', 'sender ' + owner, OWNER_LABEL[owner]));
+    var label = OWNER_LABEL[owner];
+    if (isSplitItem(item)) {
+      var role = splitRole(item);
+      if (role) label += ' · ' + role;
+    }
+    wrap.appendChild(el('div', 'sender ' + owner, label));
     wrap.appendChild(el('div', 'bubble ' + owner, item.reply));
     wrap.appendChild(el('div', 'msg-meta', timeLabel(item.replied_at || item.created_at)));
     return wrap;
@@ -486,11 +509,18 @@
 
     var nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 80;
     var nodes = [];
+    var lastSplitKey = null;
 
     items.forEach(function (item) {
       if (isMeetingItem(item) && item.turn_index >= 2) {
         nodes.push(meetingBadge(item));
+      } else if (isSplitItem(item)) {
+        // 역할분담은 두 항목이 같은 질문이라, 내 말풍선은 한 번만 그린다.
+        var key = stripMeetingHeader(item.message);
+        if (key !== lastSplitKey) nodes.push(myBubble(item));
+        lastSplitKey = key;
       } else {
+        lastSplitKey = null;
         nodes.push(myBubble(item));
       }
       if (item.reply) {
@@ -562,18 +592,31 @@
       return;
     }
     var meeting = state.mode === 'meeting';
+    var split = state.mode === 'split';
     var body = {
       message: text,
       source: 'web',
       meeting_turns: meeting ? state.turns : 1
     };
+    if (split) body.split_roles = true;
     state.sending = true;
-    setStatus('#room-status', meeting ? state.turns + '턴 회의를 시작합니다…' : '보내는 중…');
+    setStatus(
+      '#room-status',
+      meeting ? state.turns + '턴 회의를 시작합니다…' : split ? '둘에게 동시에 보내는 중…' : '보내는 중…'
+    );
     api('/api/muse-chat/send', { method: 'POST', body: body })
       .then(function () {
         input.value = '';
         input.style.height = 'auto';
-        setStatus('#room-status', meeting ? '🤝 ' + state.turns + '턴 회의 시작' : '보냈습니다.', 'flash');
+        setStatus(
+          '#room-status',
+          meeting
+            ? '🤝 ' + state.turns + '턴 회의 시작'
+            : split
+              ? '⚡ 역할분담 시작 — 뮤즈(기획) 1분 내, 피클(실행) 최대 5분'
+              : '보냈습니다.',
+          'flash'
+        );
         return syncFeed();
       })
       .catch(function (error) {
@@ -586,7 +629,7 @@
 
   // ------------------------------------------------------------ 모드 / 턴 / 정리
   function applyMode(mode, turns) {
-    state.mode = mode === 'meeting' ? 'meeting' : 'once';
+    state.mode = mode === 'meeting' ? 'meeting' : mode === 'split' ? 'split' : 'once';
     state.turns = [4, 6, 8].indexOf(Number(turns)) >= 0 ? Number(turns) : 4;
     try {
       sessionStorage.setItem(KEYS.mode, state.mode);
@@ -596,6 +639,7 @@
     }
     $('#mode-once').classList.toggle('active', state.mode === 'once');
     $('#mode-meeting').classList.toggle('active', state.mode === 'meeting');
+    $('#mode-split').classList.toggle('active', state.mode === 'split');
     $('#turn-pills').classList.toggle('hidden', state.mode !== 'meeting');
     Array.prototype.forEach.call(document.querySelectorAll('#turn-pills .pill'), function (pill) {
       pill.classList.toggle('active', Number(pill.getAttribute('data-turns')) === state.turns);
@@ -699,6 +743,9 @@
     });
     $('#mode-meeting').addEventListener('click', function () {
       applyMode('meeting', state.turns);
+    });
+    $('#mode-split').addEventListener('click', function () {
+      applyMode('split', state.turns);
     });
     Array.prototype.forEach.call(document.querySelectorAll('#turn-pills .pill'), function (pill) {
       pill.addEventListener('click', function () {

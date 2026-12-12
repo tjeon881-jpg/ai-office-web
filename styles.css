@@ -381,7 +381,23 @@ button.ghost:hover { color: var(--ink); }
 }
 .inputbar textarea { flex: 1; max-height: 120px; }
 
-/* ---------- 390px 이하 ---------- */
+/* ---------- 모바일 기본기 ---------- */
+/* iOS 는 입력창 글자가 16px 미만이면 화면을 확대해버린다 */
+textarea,
+input {
+  font-size: 16px;
+}
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#app-view,
+.login {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ---------- 400px 이하 ---------- */
 @media (max-width: 400px) {
   body { font-size: 14px; }
   .brand { font-size: 15px; }
@@ -391,4 +407,19 @@ button.ghost:hover { color: var(--ink); }
   .msg { max-width: 88%; }
   .bubble { font-size: 14px; }
   button.primary { padding: 9px 14px; }
+
+  /* 손가락으로 바로 눌리는 크기(44px 근처) */
+  .mode { font-size: 12px; padding: 10px 4px; }
+  .pill { padding: 9px 14px; }
+  .target { padding: 11px 8px; }
+  button.ghost.small { padding: 9px 10px; }
+  .tab { padding: 13px 6px; }
+  .topbar { padding: 10px 12px; }
+  #panel-room { min-height: calc(100dvh - 104px); }
+}
+
+@media (max-width: 340px) {
+  .mode { font-size: 11px; }
+  .brand { font-size: 14px; }
+  .email { display: none; }
 }
