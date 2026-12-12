@@ -81,6 +81,17 @@
     return match ? match[1] : '';
   }
 
+  // 역할분담 항목은 '질문\n\n역할 지시' 구조라, 화면에는 질문만 보여 준다.
+  function splitQuestion(item) {
+    var text = stripMeetingHeader(item.message);
+    var cut = text.indexOf('\n\n');
+    return cut > 0 ? text.slice(0, cut).trim() : text;
+  }
+
+  function displayMessage(item) {
+    return isSplitItem(item) ? splitQuestion(item) : stripMeetingHeader(item.message);
+  }
+
   function ownerOfSource(source) {
     return source === 'pickle' ? 'pickle' : 'muse';
   }
@@ -443,7 +454,7 @@
 
   function myBubble(item) {
     var wrap = el('div', 'msg right');
-    var bubble = el('div', 'bubble me', stripMeetingHeader(item.message));
+    var bubble = el('div', 'bubble me', displayMessage(item));
     wrap.appendChild(bubble);
     var meta = el('div', 'msg-meta', '나 · ' + timeLabel(item.created_at));
     if (isMeetingItem(item)) {
@@ -516,7 +527,7 @@
         nodes.push(meetingBadge(item));
       } else if (isSplitItem(item)) {
         // 역할분담은 두 항목이 같은 질문이라, 내 말풍선은 한 번만 그린다.
-        var key = stripMeetingHeader(item.message);
+        var key = splitQuestion(item);
         if (key !== lastSplitKey) nodes.push(myBubble(item));
         lastSplitKey = key;
       } else {
